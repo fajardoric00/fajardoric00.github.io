@@ -1,0 +1,14 @@
+---
+// Renders text; strings starting with "TODO:" render as a visible highlighted note.
+import { isTodo } from '../data/profile';
+interface Props { text: string; as?: 'p' | 'span' | 'li'; class?: string }
+const { text, as: Tag = 'span', class: cls = '' } = Astro.props;
+const todo = isTodo(text);
+---
+{todo ? (
+  <Tag class:list={[cls, 'rounded-md border border-dashed border-amber-500 bg-amber-50 px-2 py-1 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200']}>
+    <strong class="font-mono text-xs font-semibold uppercase tracking-wide">TODO</strong>{' '}{text.replace(/^TODO:\s*/, '')}
+  </Tag>
+) : (
+  <Tag class={cls}>{text}</Tag>
+)}

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.env
+# Source files that contain private details: keep them out of the public repo
+linkedin.pdf
+
+# CV files contain a phone number
+*.docx
+# Source photo (has a watermark); the site uses src/assets/headshot.jpg
+ProfilePictureLINKEDIN.png

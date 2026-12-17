@@ -1,0 +1,61 @@
+---
+import { nav, profile } from '../data/profile';
+import Icon from './Icon.astro';
+---
+<header class="sticky top-0 z-40 border-b border-border/70 bg-bg/80 backdrop-blur-md">
+  <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-1 px-5 py-2.5 sm:flex-nowrap sm:py-3 sm:px-8">
+    <a href="#top" class="shrink-0 font-semibold tracking-tight">
+      {profile.name}<span class="text-accent">.</span>
+    </a>
+    <nav aria-label="Sections" class="order-last -mx-2 w-[calc(100%+1rem)] overflow-x-auto [scrollbar-width:none] sm:order-none sm:mx-0 sm:w-auto sm:flex-1">
+      <ul class="flex gap-1 text-sm whitespace-nowrap sm:justify-end">
+        {nav.map((item) => (
+          <li>
+            <a href={item.href} data-nav class="block rounded-md px-2.5 py-1.5 focus-visible:outline-offset-[-2px] text-muted transition-colors hover:text-fg aria-[current=true]:text-accent">
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <button
+      id="theme-toggle"
+      type="button"
+      class="ml-auto grid h-9 w-9 shrink-0 sm:ml-0 place-items-center rounded-full border border-border text-muted transition-colors hover:text-fg"
+      aria-label="Switch to light theme"
+    >
+      <Icon name="sun" class="hidden h-4 w-4 dark:block" />
+      <Icon name="moon" class="block h-4 w-4 dark:hidden" />
+    </button>
+  </div>
+</header>
+
+<script>
+  const root = document.documentElement;
+  const btn = document.getElementById('theme-toggle')!;
+  const sync = () => {
+    const dark = root.classList.contains('dark');
+    btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  };
+  sync();
+  btn.addEventListener('click', () => {
+    const dark = root.classList.toggle('dark');
+    try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
+    sync();
+  });
+
+  // Highlight the nav link of the section in view
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')];
+  const sections = links.map((a) => document.querySelector(a.hash)).filter(Boolean) as Element[];
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        links.forEach((a) => a.toggleAttribute('aria-current', false));
+        links.find((a) => a.hash === '#' + e.target.id)?.setAttribute('aria-current', 'true');
+      }
+    },
+    { rootMargin: '-45% 0px -50% 0px' },
+  );
+  sections.forEach((s) => io.observe(s));
+</script>
